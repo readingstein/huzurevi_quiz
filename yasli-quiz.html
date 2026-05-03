@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nostalji Quizi</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --c1: #F59E0B; --c2: #22C55E; --c3: #3B82F6; --c4: #A855F7;
+    --c1l: #FEF3C7; --c2l: #DCFCE7; --c3l: #DBEAFE; --c4l: #F3E8FF;
+    --c1d: #92400E; --c2d: #14532D; --c3d: #1E3A5F; --c4d: #581C87;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #fdf6e3 0%, #fef9f0 50%, #f0f7ff 100%);
+    min-height: 100vh;
+    color: #1a1a2e;
+  }
+  .wrap { max-width: 740px; margin: 0 auto; padding: 2rem 1rem; }
+
+  /* HOME */
+  .home-hero { text-align: center; margin-bottom: 2.5rem; }
+  .home-hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px; font-weight: 700;
+    background: linear-gradient(90deg, #F59E0B, #A855F7);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1.2; margin-bottom: 12px;
+  }
+  .home-hero p { font-size: 17px; color: #555; line-height: 1.6; }
+  .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .cat-card {
+    border-radius: 20px; padding: 28px 22px; cursor: pointer;
+    border: none; text-align: left; transition: transform .18s, box-shadow .18s;
+    position: relative; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+  .cat-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.14); }
+  .cat-card:active { transform: scale(0.97); }
+  .cat-card .wave {
+    position: absolute; bottom: -10px; right: -10px;
+    width: 90px; height: 90px; border-radius: 50%; opacity: 0.18;
+  }
+  .cat-1 { background: linear-gradient(135deg, #FEF3C7, #FDE68A); }
+  .cat-1 .wave { background: #F59E0B; }
+  .cat-2 { background: linear-gradient(135deg, #DCFCE7, #BBF7D0); }
+  .cat-2 .wave { background: #22C55E; }
+  .cat-3 { background: linear-gradient(135deg, #DBEAFE, #BFDBFE); }
+  .cat-3 .wave { background: #3B82F6; }
+  .cat-4 { background: linear-gradient(135deg, #F3E8FF, #E9D5FF); }
+  .cat-4 .wave { background: #A855F7; }
+  .cat-icon { font-size: 38px; margin-bottom: 12px; display: block; }
+  .cat-name { font-size: 17px; font-weight: 700; line-height: 1.3; margin-bottom: 4px; }
+  .cat-sub { font-size: 12px; font-weight: 600; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.05em; }
+  .cat-1 .cat-name, .cat-1 .cat-sub { color: #92400E; }
+  .cat-2 .cat-name, .cat-2 .cat-sub { color: #14532D; }
+  .cat-3 .cat-name, .cat-3 .cat-sub { color: #1E3A5F; }
+  .cat-4 .cat-name, .cat-4 .cat-sub { color: #581C87; }
+  .cat-qcount {
+    display: inline-block; margin-top: 10px;
+    font-size: 12px; font-weight: 700; padding: 3px 10px;
+    border-radius: 99px; background: rgba(0,0,0,0.1);
+  }
+  .cat-1 .cat-qcount { color: #92400E; }
+  .cat-2 .cat-qcount { color: #14532D; }
+  .cat-3 .cat-qcount { color: #1E3A5F; }
+  .cat-4 .cat-qcount { color: #581C87; }
+
+  /* QUIZ */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .quiz-top {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 22px;
+    background: rgba(255,255,255,0.8); border-radius: 14px;
+    padding: 12px 16px; backdrop-filter: blur(8px);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .back-btn {
+    background: #fff; border: 1.5px solid #e5e7eb;
+    border-radius: 10px; padding: 8px 16px; cursor: pointer;
+    font-size: 14px; font-weight: 600; color: #374151;
+    white-space: nowrap; font-family: 'Nunito', sans-serif;
+    transition: background .12s;
+  }
+  .back-btn:hover { background: #f9fafb; }
+  .prog-wrap { flex: 1; }
+  .prog-label { font-size: 12px; color: #6b7280; margin-bottom: 5px; }
+  .prog-bar { height: 10px; background: #e5e7eb; border-radius: 5px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 5px; transition: width .5s cubic-bezier(.4,0,.2,1); }
+  .prog-counter { font-size: 13px; font-weight: 700; white-space: nowrap; color: #374151; }
+
+  .q-card {
+    background: rgba(255,255,255,0.92); border-radius: 22px;
+    padding: 28px 26px; box-shadow: 0 6px 28px rgba(0,0,0,0.08);
+    backdrop-filter: blur(6px);
+  }
+  .q-number { font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: #9ca3af; margin-bottom: 12px; }
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 21px; font-weight: 500; line-height: 1.5;
+    color: #111827; margin-bottom: 24px;
+  }
+  .q-img { width: 100%; max-height: 200px; object-fit: cover; border-radius: 14px; margin-bottom: 20px; }
+  .options { display: grid; gap: 11px; }
+  .opt-btn {
+    background: #fff; border: 2px solid #e5e7eb;
+    border-radius: 14px; padding: 15px 18px;
+    font-size: 16px; font-weight: 500; cursor: pointer;
+    text-align: left; color: #1f2937; font-family: 'Nunito', sans-serif;
+    transition: border-color .15s, background .15s, transform .1s;
+    display: flex; align-items: center; gap: 13px;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: #d1d5db; background: #f9fafb; transform: translateX(3px); }
+  .opt-btn:disabled { cursor: default; }
+  .opt-letter {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; flex-shrink: 0;
+    background: #f3f4f6; color: #6b7280; transition: background .2s, color .2s;
+  }
+  .opt-correct { background: #f0fdf4 !important; border-color: #22C55E !important; }
+  .opt-correct .opt-letter { background: #22C55E !important; color: #fff !important; }
+  .opt-wrong { background: #fff7f7 !important; border-color: #ef4444 !important; }
+  .opt-wrong .opt-letter { background: #ef4444 !important; color: #fff !important; }
+  .opt-neutral { opacity: 0.45; }
+
+  .feedback {
+    border-radius: 14px; padding: 16px 20px; margin-top: 16px;
+    font-size: 15px; line-height: 1.6; font-weight: 500;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .fb-correct { background: #f0fdf4; color: #166534; border-left: 4px solid #22C55E; }
+  .fb-wrong { background: #fff7f7; color: #991b1b; border-left: 4px solid #ef4444; }
+
+  .next-btn {
+    width: 100%; margin-top: 16px; padding: 16px;
+    border-radius: 14px; border: none; font-size: 17px; font-weight: 700;
+    cursor: pointer; color: #fff; font-family: 'Nunito', sans-serif;
+    transition: transform .1s, box-shadow .15s; display: none;
+    letter-spacing: 0.01em;
+  }
+  .next-btn.show { display: block; }
+  .next-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.18); }
+  .next-btn:active { transform: scale(0.98); }
+
+  /* RESULT */
+  .result-card {
+    background: rgba(255,255,255,0.92); border-radius: 24px;
+    padding: 3rem 2rem; text-align: center;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1); backdrop-filter: blur(6px);
+  }
+  .result-emoji { font-size: 64px; margin-bottom: 16px; display: block; }
+  .result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px; font-weight: 700; margin-bottom: 8px;
+  }
+  .result-score { font-size: 52px; font-weight: 700; margin-bottom: 6px; }
+  .result-sub { font-size: 16px; color: #6b7280; margin-bottom: 28px; }
+  .result-msg {
+    font-size: 18px; line-height: 1.6; color: #374151;
+    margin-bottom: 28px; padding: 18px 22px;
+    border-radius: 14px; background: #f9fafb;
+  }
+  .result-pbar { background: #e5e7eb; border-radius: 8px; height: 16px; overflow: hidden; margin-bottom: 28px; }
+  .result-pfill { height: 100%; border-radius: 8px; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+  .result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .ra-btn {
+    padding: 14px 28px; border-radius: 12px; border: none;
+    font-size: 16px; font-weight: 700; cursor: pointer;
+    font-family: 'Nunito', sans-serif; transition: transform .1s, box-shadow .15s;
+  }
+  .ra-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.14); }
+  .ra-retry { color: #fff; }
+  .ra-home { background: #f3f4f6; color: #374151; border: 2px solid #e5e7eb; }
+
+  @media(max-width:520px){
+    .cat-grid{grid-template-columns:1fr}
+    .home-hero h1{font-size:30px}
+    .q-text{font-size:18px}
+    .result-score{font-size:40px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HOME -->
+  <div class="screen active" id="home">
+    <div class="home-hero">
+      <h1>🌟 Nostalji Quizi</h1>
+      <p>Bir kategori seçin ve hafızanızı test edin!<br>Her sorunun 4 şıkkı var, doğru olanı seçin.</p>
+    </div>
+    <div class="cat-grid">
+      <button class="cat-card cat-1" onclick="startQuiz(0)">
+        <div class="wave"></div>
+        <span class="cat-icon">🎬</span>
+        <div class="cat-name">Yeşilçam ve Sanat</div>
+        <div class="cat-sub">Nostalji Odaklı</div>
+        <div class="cat-qcount">6 Soru</div>
+      </button>
+      <button class="cat-card cat-2" onclick="startQuiz(1)">
+        <div class="wave"></div>
+        <span class="cat-icon">🍽️</span>
+        <div class="cat-name">Kültür, Adet ve Mutfak</div>
+        <div class="cat-sub">Geleneksel Yaşam</div>
+        <div class="cat-qcount">9 Soru</div>
+      </button>
+      <button class="cat-card cat-3" onclick="startQuiz(2)">
+        <div class="wave"></div>
+        <span class="cat-icon">🏛️</span>
+        <div class="cat-name">Tarih ve Mekanlar</div>
+        <div class="cat-sub">Bölgesel Hafıza</div>
+        <div class="cat-qcount">9 Soru</div>
+      </button>
+      <button class="cat-card cat-4" onclick="startQuiz(3)">
+        <div class="wave"></div>
+        <span class="cat-icon">📜</span>
+        <div class="cat-name">Atasözleri ve Deyimler</div>
+        <div class="cat-sub">Bilişsel Tamamlama</div>
+        <div class="cat-qcount">9 Soru</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="quiz">
+    <div class="quiz-top">
+      <button class="back-btn" onclick="goHome()">← Geri</button>
+      <div class="prog-wrap">
+        <div class="prog-label" id="progLabel"></div>
+        <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+      </div>
+      <div class="prog-counter" id="progCounter"></div>
+    </div>
+    <div class="q-card">
+      <div class="q-number" id="qNumber"></div>
+      <p class="q-text" id="qText"></p>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="next-btn" id="nextBtn" onclick="nextQ()">Sonraki Soru →</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="result">
+    <div class="result-card">
+      <span class="result-emoji" id="rEmoji"></span>
+      <div class="result-title" id="rTitle"></div>
+      <div class="result-score" id="rScore"></div>
+      <div class="result-sub" id="rSub"></div>
+      <div class="result-msg" id="rMsg"></div>
+      <div class="result-pbar"><div class="result-pfill" id="rPfill"></div></div>
+      <div class="result-actions">
+        <button class="ra-btn ra-retry" id="rRetry" onclick="retryQuiz()">Tekrar Dene</button>
+        <button class="ra-btn ra-home" onclick="goHome()">Ana Menü</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const CATS = [
+  {
+    name: "Yeşilçam ve Sanat",
+    color: "#F59E0B", colorl: "#FEF3C7", idx: 1,
+    qs: [
+      {
+        q: '"Hafize Ana" karakteriyle hafızalara kazınan, Münir Özkul ve Adile Naşit\'in başrolünde olduğu okul temalı efsane film serisi hangisidir?',
+        opts: ["Gülen Gözler","Neşeli Günler","Hababam Sınıfı","Bizim Aile"],
+        ans: 2,
+        fb: "✅ Doğru! Hababam Sınıfı, Rıfat Ilgaz'ın romanından uyarlanan ve Türk sinemasının en sevilen serilerinden biridir."
+      },
+      {
+        q: '"Sanat Güneşi" olarak anılan, giyimi ve eşsiz sesiyle klasik Türk müziğinin unutulmaz ismi kimdir?',
+        opts: ["Müzeyyen Senar","Zeki Müren","Behiye Aksoy","Bülent Ersoy"],
+        ans: 1,
+        fb: "✅ Doğru! Zeki Müren, hem sesiyle hem de kendine özgü sahne kıyafetleriyle Türk müziğine damga vurmuştur."
+      },
+      {
+        q: 'Tarık Akan ve Gülşen Bubikoğlu\'nun "Ah nerede vah nerede" şarkısıyla özdeşleşen, İstanbul sokaklarında geçen meşhur filmi hangisidir?',
+        opts: ["Ah Nerede","Ateş Böceği","Mavi Boncuk","Gırgıriye"],
+        ans: 0,
+        fb: "✅ Doğru! 'Ah Nerede' (1980), Atıf Yılmaz'ın yönettiği ve İstanbul'u eşsiz bir şekilde yansıtan duygusal bir Yeşilçam filmidir."
+      },
+      {
+        q: '"Bayan Kahkaha" lakabıyla tanınan, neşeli tavırları ve Türk filmlerindeki anne rolleriyle sevilen sanatçımız kimdir?',
+        opts: ["Mürüvvet Sim","Perran Kutman","Adile Naşit","Ayşen Gruda"],
+        ans: 2,
+        fb: "✅ Doğru! Adile Naşit, hem tiyatro hem sinema hem de televizyonda pek çok unutulmaz rolle gönüllere girmiştir."
+      },
+      {
+        q: 'Başrollerini Kadir İnanır ve Türkan Şoray\'ın paylaştığı, "Sevgi emekti" sözüyle hafızalara kazınan unutulmaz aşk filmi hangisidir?',
+        opts: ["Dila Hanım","Selvi Boylum Al Yazmalım","Kara Gözlüm","Bodrum Hakimi"],
+        ans: 1,
+        fb: "✅ Doğru! 'Selvi Boylum Al Yazmalım' (1977), Atıf Yılmaz'ın Yeşilçam'ın zirvesine taşıdığı başyapıtlardan biridir."
+      },
+      {
+        q: 'Yeşilçam\'da genellikle "Kötü Adam" rollerinde oynayan ancak gerçek hayatta çok beyefendi kişiliğiyle bilinen, "Vücut dilini en iyi kullanan aktör" olarak anılan sanatçımız kimdir?',
+        opts: ["Erol Taş","Nuri Alço","Coşkun","Kenan Işık"],
+        ans: 0,
+        fb: "✅ Doğru! Erol Taş, kötü adam rollerini o kadar iyi canlandırdı ki pek çok izleyici onu gerçekten kötü sanırdı — oysa son derece zarif ve alçakgönüllü bir insandı."
+      }
+    ]
+  },
+  {
+    name: "Kültür, Adet ve Mutfak",
+    color: "#22C55E", colorl: "#DCFCE7", idx: 2,
+    qs: [
+      {
+        q: 'Eskiden kahve ikram edilirken yanında mutlaka getirilen, "tatlı yiyelim tatlı konuşalım" sözüne de kaynaklık eden geleneksel ikramlık nedir?',
+        opts: ["Akide Şekeri","Lokum","Baklava","Cezerye"],
+        ans: 1,
+        fb: "✅ Doğru! Lokum, Osmanlı'dan bu yana kahvenin vazgeçilmez yol arkadaşıdır ve misafirperverliğin simgesi olmuştur."
+      },
+      {
+        q: 'Kış hazırlığı yapılırken hamurların küçük kareler veya şeritler halinde kesilip kurutulmasıyla yapılan geleneksel yemek hangisidir?',
+        opts: ["Tarhana","Erişte","Kuskus","Revani"],
+        ans: 1,
+        fb: "✅ Doğru! Erişte, Anadolu'nun pek çok bölgesinde sonbahar hazırlıklarının başında gelir. Kış boyunca çorba ve yemeklerde kullanılır."
+      },
+      {
+        q: 'Kız isteme törenlerinde damadın sabrını ölçmek için kahvesine şaka amaçlı ne konur?',
+        opts: ["Karabiber","Şeker","Tuz","Sirke"],
+        ans: 2,
+        fb: "✅ Doğru! Kız isteme törenlerinde kıza, damadın kahvesine tuz koyması geleneksel bir sınav sayılır. Damat tuzlu kahveyi içmeden yüzünü buruşturursa sabırsız bulunur!"
+      },
+      {
+        q: 'Eskiden evlerde, misafirliğe gidildiğinde veya bayramlarda ferahlık vermesi için avuçlara dökülen geleneksel ikram hangisidir?',
+        opts: ["Gülsuyu","Kolonya","Şerbet","Kekik suyu"],
+        ans: 1,
+        fb: "✅ Doğru! Kolonya, özellikle limon kolonyası, Türk misafirperverliğinin simgesi haline gelmiştir. Bayramlarda büyüklerin ellerine dökmek ise hâlâ süren güzel bir gelenektir."
+      },
+      {
+        q: 'Bebeklerin kırkı çıktığında yapılan törende, bereketli ve parlak bir ömür dileğiyle banyo suyuna aşağıdakilerden hangisi atılır?',
+        opts: ["Zeytin dalı","Altın veya bozuk para","Buğday tanesi","Defne yaprağı"],
+        ans: 1,
+        fb: "✅ Doğru! Kırk hamamı geleneğinde bebeğin banyo suyuna atılan altın ya da bozuk para, ona uzun ve bereketli bir ömür dilemek içindir."
+      },
+      {
+        q: 'Yaz sonu imece usulüyle yapılan, içinde onlarca çeşit sebze, yoğurt ve un bulunan, kurutularak saklanan geleneksel çorbamız hangisidir?',
+        opts: ["Mercimek","Ezogelin","Tarhana","Yayla"],
+        ans: 2,
+        fb: "✅ Doğru! Tarhana, Anadolu'nun en köklü geleneksel gıdalarından biridir. Yüzlerce yıllık tarifiyle kışın sofralarımızı ısıtmaya devam etmektedir."
+      },
+      {
+        q: 'Eskiden yeni evlenenlerin evine bolluk ve bereket getirsin diye kapı eşiğinde kırılan şey nedir?',
+        opts: ["Bardak","Testi veya Nar","Yumurta","Tabak"],
+        ans: 1,
+        fb: "✅ Doğru! Nar, çok tohumlu yapısıyla bereket ve çoğalmanın simgesidir. Testi kırmak ise hem eski sıkıntıların bitmesini hem de yeni başlangıcı temsil eder."
+      },
+      {
+        q: 'Ramazan aylarında sahur vaktini haber vermek için sokak sokak gezerek mani söyleyen kişi kimdir?',
+        opts: ["Bekçi","Müezzin","Ramazan Davulcusu","Tellal"],
+        ans: 2,
+        fb: "✅ Doğru! Ramazan davulcusu, geleneksel Ramazan atmosferinin en önemli unsurlarından biridir. Mahalle aralarında davulunu çalarak sahur vakti geldiğini haber verir."
+      },
+      {
+        q: 'Türk kültüründe komşuya götürülen yemek tabağına ne denir?',
+        opts: ["Hak payı","Göz hakkı","Yol azığı","Diş kirası"],
+        ans: 1,
+        fb: "✅ Doğru! Göz hakkı, komşuların pişen yemeğin kokusunu duyduğu inancından doğan ve paylaşma kültürünü yansıtan güzel bir gelenektir."
+      }
+    ]
+  },
+  {
+    name: "Tarih ve Mekanlar",
+    color: "#3B82F6", colorl: "#DBEAFE", idx: 3,
+    qs: [
+      {
+        q: 'İstanbul\'da 1960\'lı yıllarda kaldırılana kadar şehrin simgesi olan, vatmanının ayağıyla çaldığı mekanik çan sesiyle hatırlanan ulaşım aracı hangisidir?',
+        opts: ["Banliyö Treni","Troleybüs","Tramvay","Fayton"],
+        ans: 2,
+        fb: "✅ Doğru! İstanbul tramvayı, şehrin ayrılmaz bir parçasıydı. Kaldırılması büyük üzüntü yaratmış; onlarca yıl sonra nostaljik bir hatıra olarak Beyoğlu'na geri döndürülmüştür."
+      },
+      {
+        q: 'Eskiden evlerin başköşesinde duran, dantel örtülerle süslenen ve akşam ajanslarının (haberlerin) pürdikkat dinlendiği o büyük kutuya ne denirdi?',
+        opts: ["Gramofon","Radyo","Televizyon","Pikap"],
+        ans: 1,
+        fb: "✅ Doğru! Radyo, televizyon yaygınlaşmadan önce ailenin etrafında toplandığı en önemli haberleşme ve eğlence aracıydı. Üstü özenle dantel örtülerle süslenirdi."
+      },
+      {
+        q: '1960\'lı yıllarda üretilen ve Türkiye\'nin "ilk yerli otomobili" olma gururunu taşıyan aracın adı nedir?',
+        opts: ["Anadol","Devrim","Murat 124","Tofaş"],
+        ans: 1,
+        fb: "✅ Doğru! Devrim otomobili, 1961'de 29 Ekim Cumhuriyet Bayramı kutlamaları için hazırlanmış ve Atatürk'ün anıtmezarı önünde tanıtılmıştır. Türkiye'nin ilk yerli otomobil denemesinin simgesidir."
+      },
+      {
+        q: 'İstanbul\'da iki yakayı birbirine bağlayan, 1973 yılında açılan ve o dönem "Boğaziçi Köprüsü" olarak bilinen ilk köprümüz hangisidir?',
+        opts: ["Fatih Sultan Mehmet Köprüsü","Yavuz Sultan Selim Köprüsü","15 Temmuz Şehitler Köprüsü","Galata Köprüsü"],
+        ans: 2,
+        fb: "✅ Doğru! 15 Temmuz Şehitler Köprüsü (eski adıyla Boğaziçi Köprüsü), 30 Ekim 1973'te cumhuriyetin 50. yıl dönümünde açılmıştır. Uzun yıllar iki kıtayı birbirine bağlayan tek köprüydü."
+      },
+      {
+        q: 'Eskiden ısınmak için kullanılan, üzerinde kestanelerin pişirildiği ve odanın ortasında duran metal döküm eşyaya ne denir?',
+        opts: ["Ocak","Şömine","Kuzine (Soba)","Tandır"],
+        ans: 2,
+        fb: "✅ Doğru! Kuzine sobası, hem ısınmak hem yemek pişirmek için kullanılırdı. Kışın üstüne konulan kestaneler, bütün ailenin etrafında toplandığı sıcak anlara eşlik ederdi."
+      },
+      {
+        q: 'Milli mücadele döneminde "İlk Kurşun"u sıkarak direnişi başlatan gazeteci Hasan Tahsin, bu olayı hangi şehrimizde gerçekleştirmiştir?',
+        opts: ["Samsun","İzmir","Erzurum","Sivas"],
+        ans: 1,
+        fb: "✅ Doğru! Hasan Tahsin (asıl adı Osman Nevres), 15 Mayıs 1919'da İzmir'in Yunan kuvvetlerince işgali sırasında ilk kurşunu sıkarak Kurtuluş Savaşı'nın sembolü olmuştur."
+      },
+      {
+        q: 'Eskiden suların kesilmesine karşı evlerde su depolamak için kullanılan, topraktan yapılmış büyük kaplara ne denir?',
+        opts: ["İbrik","Güğüm","Küp","Bakraç"],
+        ans: 2,
+        fb: "✅ Doğru! Toprak küpler, hem suyun serin tutulması hem de depolanması için idealdi. Pek çok Anadolu evinde köşelerde ya da bodrumlarda bulunurdu."
+      },
+      {
+        q: 'Türkiye Cumhuriyeti\'nin ilk Başbakanı ve ikinci Cumhurbaşkanı olan devlet adamımız kimdir?',
+        opts: ["Celal Bayar","İsmet İnönü","Adnan Menderes","Fevzi Çakmak"],
+        ans: 1,
+        fb: "✅ Doğru! İsmet İnönü, Lozan Antlaşması'nın baş müzakerecisi olarak da tarihe geçmiştir. Atatürk'ün ardından ülkeyi İkinci Dünya Savaşı'ndan uzak tutmayı başarmıştır."
+      },
+      {
+        q: '"Yedi Tepeli Şehir" olarak bilinen, asırlar boyu üç büyük imparatorluğa başkentlik yapmış şehrimiz hangisidir?',
+        opts: ["Konya","Bursa","İstanbul","Edirne"],
+        ans: 2,
+        fb: "✅ Doğru! İstanbul, Roma, Bizans ve Osmanlı imparatorluklarına başkentlik yapmıştır. Yedi tepe üzerine kurulmuş olması nedeniyle 'Yedi Tepeli Şehir' olarak anılmaktadır."
+      }
+    ]
+  },
+  {
+    name: "Atasözleri ve Deyimler",
+    color: "#A855F7", colorl: "#F3E8FF", idx: 4,
+    qs: [
+      {
+        q: '"Her ağacın meyvesi olmaz" atasözünün devamı aşağıdakilerden hangisiyle doğru tamamlanır?',
+        opts: ["Her kuşun eti yenmez","Her çiçekten bal alınmaz","Her taşın altından yılan çıkmaz","Her akıl bir olmaz"],
+        ans: 1,
+        fb: "✅ Doğru! 'Her ağacın meyvesi olmaz, her çiçekten bal alınmaz.' Görünüşte benzer olan her şeyin aynı değerde olmadığını anlatır."
+      },
+      {
+        q: '"Zemheride yoğurt isteyen..." diye başlayan atasözü nasıl devam eder?',
+        opts: ["Cebinde inek taşır","Baharı beklemek zorunda kalır","Soğuktan sütün tadını unutur","Kışın ortasında yazı özler"],
+        ans: 0,
+        fb: "✅ Doğru! 'Zemheride yoğurt isteyen cebinde inek taşır.' En soğuk ayda yoğurt beklemek kadar imkânsız istekleri anlatmak için kullanılır."
+      },
+      {
+        q: 'Bir kişinin çok titizlendiğini, en küçük ayrıntıya kadar inceleme yaptığını anlatmak için kullanılan deyim hangisidir?',
+        opts: ["İnce eleyip sık dokumak","Havadan nem kapmak","Kesenin ağzını açmak","Pabucu dama atılmak"],
+        ans: 0,
+        fb: "✅ Doğru! 'İnce eleyip sık dokumak' deyimi, bir konuyu ya da durumu çok ayrıntılı incelemeyi, titiz davranmayı anlatır."
+      },
+      {
+        q: '"Eski çamlar bardak oldu" deyimi hangi durumlar için kullanılır?',
+        opts: ["Ormanların azaldığını belirtmek için","Zamanın geçtiğini ve şartların çok değiştiğini anlatmak için","Eski eşyaların kıymetlendiğini vurgulamak için","Marangozluk sanatının zorluğunu ifade etmek için"],
+        ans: 1,
+        fb: "✅ Doğru! 'Eski çamlar bardak oldu' deyimi; zamanın geçtiğini, koşulların ya da insanların çok değiştiğini vurgulamak için kullanılır."
+      },
+      {
+        q: '"Nush ile uslanmayanı etmeli tekdir..." dizesinde geçen "Nush" kelimesinin günümüzdeki karşılığı nedir?',
+        opts: ["Şaka","Ceza","Öğüt / Nasihat","Yemek"],
+        ans: 2,
+        fb: "✅ Doğru! 'Nush', eski Türkçede öğüt ve nasihat anlamına gelir. Dize; nazik uyarıyla yola gelmeyen kişinin azarlanması gerektiğini anlatır."
+      },
+      {
+        q: '"Basireti bağlanmak" deyimi ne anlama gelir?',
+        opts: ["Çok yorulup uykusu gelmek","Ayakkabı bağcığını çözememek","Gerçeği göremeyecek, doğru karar veremeyecek duruma gelmek","Çok sevdiği birinden ayrılmak"],
+        ans: 2,
+        fb: "✅ Doğru! 'Basireti bağlanmak', bir kimsenin duygular ya da baskı nedeniyle gerçeği göremez, sağlıklı karar veremez hale gelmesini anlatır."
+      },
+      {
+        q: 'Bir işin artık çok karıştığını, içinden çıkılmaz bir hal aldığını anlatmak için "Arap saçına dönmek" deyiminin yanı sıra hangisi kullanılır?',
+        opts: ["Tadı tuzu kalmamak","Çarşamba pazarına dönmek","Ayıkla pirincin taşını","Burnundan kıl aldırmamak"],
+        ans: 2,
+        fb: "✅ Doğru! 'Ayıkla pirincin taşını!' deyimi; içinden çıkılması çok zor, çok karmaşık bir durumu ya da sorunu anlatmak için kullanılır."
+      },
+      {
+        q: '"Akıllı köprü arayıncaya dek..." atasözünün sonu hangisidir?',
+        opts: ["Akılsız yolu bulur","Deli suyu geçer","Irmağın suyu durulur","Kervan yola düzülür"],
+        ans: 1,
+        fb: "✅ Doğru! 'Akıllı köprü arayıncaya dek deli suyu geçer.' Çok fazla düşünenlerin fırsatı kaçırabileceğini; bazen atılgan olmanın işe yaradığını anlatır."
+      },
+      {
+        q: '"Öfke gelir göz kararır, ..." atasözü nasıl devam eder?',
+        opts: ["Akıl gider yüz kızarır","Öfke gider yüz kızarır","Sabır gelir can kurtarır","Akıl biter dert çoğalır"],
+        ans: 1,
+        fb: "✅ Doğru! 'Öfke gelir göz kararır, öfke gider yüz kızarır.' Öfkeyle yapılan hatanın ardından utanç duyulacağını anlatır."
+      }
+    ]
+  }
+];
+
+let currentCat = 0, currentQ = 0, score = 0, answered = false;
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome() { show('home'); }
+
+function startQuiz(catIdx) {
+  currentCat = catIdx;
+  currentQ = 0;
+  score = 0;
+  answered = false;
+  show('quiz');
+  renderQ();
+}
+
+function renderQ() {
+  const cat = CATS[currentCat];
+  const q = cat.qs[currentQ];
+  const total = cat.qs.length;
+
+  document.getElementById('progLabel').textContent = cat.name;
+  document.getElementById('progFill').style.width = ((currentQ / total) * 100) + '%';
+  document.getElementById('progFill').style.background = cat.color;
+  document.getElementById('progCounter').textContent = (currentQ + 1) + ' / ' + total;
+  document.getElementById('qNumber').textContent = 'Soru ' + (currentQ + 1);
+  document.getElementById('qText').textContent = q.q;
+
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span>${o}`;
+    btn.onclick = () => selectOpt(i);
+    opts.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.textContent = '';
+
+  const nb = document.getElementById('nextBtn');
+  nb.className = 'next-btn';
+  nb.style.background = cat.color;
+  nb.textContent = currentQ < cat.qs.length - 1 ? 'Sonraki Soru →' : 'Sonuçları Gör 🎉';
+
+  answered = false;
+}
+
+function selectOpt(idx) {
+  if (answered) return;
+  answered = true;
+  const cat = CATS[currentCat];
+  const q = cat.qs[currentQ];
+  const btns = document.querySelectorAll('.opt-btn');
+
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.ans) {
+      btn.classList.add('opt-correct');
+    } else if (i === idx && idx !== q.ans) {
+      btn.classList.add('opt-wrong');
+    } else {
+      btn.classList.add('opt-neutral');
+    }
+  });
+
+  const fb = document.getElementById('feedback');
+  if (idx === q.ans) {
+    score++;
+    fb.className = 'feedback show fb-correct';
+    fb.textContent = q.fb;
+  } else {
+    fb.className = 'feedback show fb-wrong';
+    fb.textContent = '❌ Yanlış! Doğru cevap: ' + q.opts[q.ans] + '. ' + q.fb.replace('✅ Doğru! ', '');
+  }
+
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+function nextQ() {
+  const cat = CATS[currentCat];
+  if (currentQ < cat.qs.length - 1) {
+    currentQ++;
+    renderQ();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  const cat = CATS[currentCat];
+  const total = cat.qs.length;
+  const pct = Math.round((score / total) * 100);
+
+  let emoji, title, msg;
+  if (pct === 100) { emoji = '🏆'; title = 'Mükemmel!'; msg = 'Tebrikler! Tüm soruları doğru cevapladınız. Gerçek bir bilgi hazinesisiniz!'; }
+  else if (pct >= 75) { emoji = '🌟'; title = 'Çok İyi!'; msg = 'Harika bir performans! Hafızanız ve bilginiz gerçekten takdire değer.'; }
+  else if (pct >= 50) { emoji = '👏'; title = 'İyi!'; msg = 'Fena değil! Birkaç soru zor olsa da genel olarak iyi bir sonuç aldınız.'; }
+  else if (pct >= 25) { emoji = '💪'; title = 'Deneyin!'; msg = 'Birkaç soru zorladı ama önemli olan denemek! Tekrar deneyin, daha iyisini yapacaksınız.'; }
+  else { emoji = '🌱'; title = 'Başlangıç!'; msg = 'Bu sefer biraz zorlandınız ama yılmayın! Tekrar deneyerek daha iyisini yapabilirsiniz.'; }
+
+  document.getElementById('rEmoji').textContent = emoji;
+  document.getElementById('rTitle').textContent = title;
+  document.getElementById('rScore').style.color = cat.color;
+  document.getElementById('rScore').textContent = score + ' / ' + total;
+  document.getElementById('rSub').textContent = pct + '% doğru — ' + cat.name;
+  document.getElementById('rMsg').textContent = msg;
+
+  const fill = document.getElementById('rPfill');
+  fill.style.width = '0%';
+  fill.style.background = cat.color;
+  setTimeout(() => { fill.style.width = pct + '%'; }, 100);
+
+  const retry = document.getElementById('rRetry');
+  retry.style.background = cat.color;
+
+  show('result');
+}
+
+function retryQuiz() { startQuiz(currentCat); }
+</script>
+</body>
+</html>
